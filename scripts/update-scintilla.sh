@@ -44,8 +44,8 @@ copy_to()
 	dest="$1"
 	shift
 
-	if ! [ -e "$dest" ]; then
-		echo "$dest does not exist." >&2;
+	if ! [ -d "$dest" ]; then
+		echo "$dest is not a directory." >&2;
 		exit 1
 	fi
 	for f in $@; do
@@ -56,7 +56,7 @@ copy_to()
 # purge executbale bits
 umask 111
 # copy everything from scintilla but lexers
-copy_to scintilla/README          "$SCI_SRC"/README
+copy_to scintilla                 "$SCI_SRC"/README
 copy_to scintilla/src             "$SCI_SRC"/src/*.cxx
 copy_to scintilla/src             "$SCI_SRC"/src/*.h
 copy_to scintilla/include         "$SCI_SRC"/include/*.h
