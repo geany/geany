@@ -581,7 +581,9 @@ static gboolean notebook_menu_btn_press(GtkWidget *widget, GdkEventButton *event
 
 void notebook_init(void)
 {
-	GtkWidget *btn = gtk_button_new_with_label("☰");
+	GtkWidget *btn = gtk_button_new_from_icon_name("go-down-symbolic",
+		GTK_ICON_SIZE_SMALL_TOOLBAR);
+	gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
 
 	gtk_widget_show(btn);
 	gtk_notebook_set_action_widget(GTK_NOTEBOOK(main_widgets.notebook), btn,
