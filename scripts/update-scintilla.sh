@@ -39,44 +39,45 @@ if git status -unormal -s scintilla | grep '^??'; then
 	exit 1
 fi
 
-copy_to()
+sync_files()
 {
-	dest="$1"
-	shift
+	local dest="$1" src="$2"
+	shift 2
 
 	if ! [ -d "$dest" ]; then
 		echo "$dest is not a directory." >&2;
 		exit 1
 	fi
-	for f in $@; do
-		dos2unix -k -q -n $f $dest/$(basename $f) || (echo "dos2unix $f failed" >&2 ; exit 1)
-	done || exit 1
+	if ! [ -d "$src" ]; then
+		echo "$src is not a directory." >&2;
+		exit 1
+	fi
+	for pattern in "$@"; do
+		# remove files not found in the source
+		find "$dest" -maxdepth 1 -name "$pattern" | while read -r f; do
+			test -e "$src/$(basename "$f")" || rm -f "$f"
+		done
+		# copy files, converting EOL
+		find "$src" -maxdepth 1 -name "$pattern" | while read -r f; do
+			dos2unix -k -q -n "$f" "$dest/$(basename "$f")" || (echo "dos2unix $f failed" >&2 ; exit 1)
+		done || exit 1
+	done
 }
 
-# purge executbale bits
+# purge executable bits
 umask 111
 # copy everything from scintilla but lexers
-copy_to scintilla                 "$SCI_SRC"/README
-copy_to scintilla/src             "$SCI_SRC"/src/*.cxx
-copy_to scintilla/src             "$SCI_SRC"/src/*.h
-copy_to scintilla/include         "$SCI_SRC"/include/*.h
-copy_to scintilla/include         "$SCI_SRC"/include/*.iface
-copy_to scintilla/gtk             "$SCI_SRC"/gtk/*.c
-copy_to scintilla/gtk             "$SCI_SRC"/gtk/*.cxx
-copy_to scintilla/gtk             "$SCI_SRC"/gtk/*.h
-copy_to scintilla/gtk             "$SCI_SRC"/gtk/*.list
-copy_to scintilla                 "$SCI_SRC"/License.txt
-copy_to scintilla                 "$SCI_SRC"/version.txt
-copy_to scintilla/lexilla/src     "$LEX_SRC"/src/*.cxx
-copy_to scintilla/lexilla/include "$LEX_SRC"/include/*.h
-copy_to scintilla/lexilla/include "$LEX_SRC"/include/*.iface
-copy_to scintilla/lexilla/lexlib  "$LEX_SRC"/lexlib/*.cxx
-copy_to scintilla/lexilla/lexlib  "$LEX_SRC"/lexlib/*.h
-copy_to scintilla/lexilla/        "$LEX_SRC"/License.txt
-copy_to scintilla/lexilla/        "$LEX_SRC"/version.txt
+sync_files scintilla/src             "$SCI_SRC"/src     '*.cxx' '*.h'
+sync_files scintilla/include         "$SCI_SRC"/include '*.h' '*.iface'
+sync_files scintilla/gtk             "$SCI_SRC"/gtk     '*.c' '*.cxx' '*.h' '*.list'
+sync_files scintilla                 "$SCI_SRC"         README License.txt version.txt
+sync_files scintilla/lexilla/src     "$LEX_SRC"/src     '*.cxx'
+sync_files scintilla/lexilla/include "$LEX_SRC"/include '*.h' '*.iface'
+sync_files scintilla/lexilla/lexlib  "$LEX_SRC"/lexlib  '*.cxx' '*.h'
+sync_files scintilla/lexilla/        "$LEX_SRC"         License.txt version.txt
 # now copy the lexers we use
 git -C scintilla/lexilla/lexers/ ls-files '*.cxx' | while read f; do
-  copy_to "scintilla/lexilla/lexers" "$LEX_SRC/lexers/$f"
+  sync_files "scintilla/lexilla/lexers" "$LEX_SRC/lexers/" "$f"
 done
 
 # apply our patch
@@ -91,6 +92,17 @@ git diff -p --src-prefix= --dst-prefix= scintilla/lexilla/src/Lexilla.cxx
 # show a nice success banner
 echo "Scintilla update successful!" | sed 'h;s/./=/g;p;x;p;x'
 
+#check whether there are removed files
+if git status -unormal -s scintilla | grep '^ D'; then
+	cat <<EOF
+
+Deleted files above have been removed by the new Scintilla version and
+should be removed from the build system (scintilla/Makefile.am and
+meson.build), or restored if necessary.
+
+EOF
+fi
+
 #check whether there are new files
 if git status -unormal -s scintilla | grep '^??'; then
 	cat <<EOF
@@ -103,23 +115,23 @@ $ git add $(git status -unormal -s scintilla | grep '^??' | cut -b4- | sed '$!{s
 
 Don't forget to add new files to the build system (scintilla/Makefile.am
 and meson.build).
+
 EOF
 fi
 
 # check for possible changes to styles
 if ! git diff --quiet scintilla/lexilla/include/SciLexer.h; then
 	cat << EOF
-
 Check the diff of scintilla/lexilla/include/SciLexer.h to see whether and which
 mapping to add or update in src/highlightingmappings.h
 (use git diff scintilla/lexilla/include/SciLexer.h).
 Don't forget to also update the comment and string styles in
 src/highlighting.c.
+
 EOF
 fi
 
 # summary
 cat << EOF
-
 Don't forget to add or update the appropriate line in NEWS.
 EOF
