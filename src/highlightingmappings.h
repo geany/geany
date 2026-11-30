@@ -256,7 +256,8 @@ static const HLStyle highlighting_styles_BATCH[] =
 	{ SCE_BAT_HIDE,			"hide",			FALSE },
 	{ SCE_BAT_COMMAND,		"command",		FALSE },
 	{ SCE_BAT_IDENTIFIER,	"identifier",	FALSE },
-	{ SCE_BAT_OPERATOR,		"operator",		FALSE }
+	{ SCE_BAT_OPERATOR,		"operator",		FALSE },
+	{ SCE_BAT_AFTER_LABEL,	"after_label",	FALSE }
 };
 static const HLKeyword highlighting_keywords_BATCH[] =
 {
