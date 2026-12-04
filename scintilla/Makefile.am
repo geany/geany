@@ -90,8 +90,6 @@ lexilla/lexlib/LexerBase.cxx           \
 lexilla/lexlib/LexerBase.h             \
 lexilla/lexlib/LexerModule.cxx         \
 lexilla/lexlib/LexerModule.h           \
-lexilla/lexlib/LexerNoExceptions.cxx   \
-lexilla/lexlib/LexerNoExceptions.h     \
 lexilla/lexlib/LexerSimple.cxx         \
 lexilla/lexlib/LexerSimple.h           \
 lexilla/lexlib/OptionSet.h             \
@@ -157,7 +155,6 @@ src/Editor.h                           \
 src/EditView.cxx                       \
 src/EditView.h                         \
 src/ElapsedPeriod.h                    \
-src/FontQuality.h                      \
 src/Geometry.cxx                       \
 src/Geometry.h                         \
 src/Indicator.cxx                      \
@@ -179,6 +176,7 @@ src/RESearch.cxx                       \
 src/RESearch.h                         \
 src/RunStyles.cxx                      \
 src/RunStyles.h                        \
+src/RunThreads.h                       \
 src/ScintillaBase.cxx                  \
 src/ScintillaBase.h                    \
 src/Selection.cxx                      \
