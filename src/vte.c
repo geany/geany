@@ -165,11 +165,13 @@ enum
 	TARGET_TEXT,
 	TARGET_COMPOUND_TEXT,
 	TARGET_STRING,
-	TARGET_TEXT_PLAIN
+	TARGET_TEXT_PLAIN,
+	TARGET_TEXT_URI_LIST
 };
 
 static const GtkTargetEntry dnd_targets[] =
 {
+  { (gchar *) "text/uri-list", 0, TARGET_TEXT_URI_LIST },
   { (gchar *) "UTF8_STRING", 0, TARGET_UTF8_STRING },
   { (gchar *) "TEXT", 0, TARGET_TEXT },
   { (gchar *) "COMPOUND_TEXT", 0, TARGET_COMPOUND_TEXT },
@@ -913,6 +915,43 @@ static void vte_drag_data_received(GtkWidget *widget, GdkDragContext *drag_conte
 			terminal_paste_text(VTE_TERMINAL(widget),
 				(const gchar*) gtk_selection_data_get_data(data),
 				gtk_selection_data_get_length(data));
+	}
+	else if (info == TARGET_TEXT_URI_LIST)
+	{
+		GString *str = g_string_new(NULL);
+		gchar **uris = gtk_selection_data_get_uris(data);
+		gchar **uri;
+
+		foreach_strv(uri, uris)
+		{
+			gchar *filename;
+
+			/* try to convert local URIs to UTF-8 filenames, but if that fails
+			 * for some reason (non-local, invalid encoding, etc.), use the
+			 * source URI as-is. */
+			filename = g_filename_from_uri(*uri, NULL, NULL);
+			if (filename)
+				SETPTR(filename, g_filename_to_utf8(filename, -1, NULL, NULL, NULL));
+			if (! filename)
+				filename = g_strdup(*uri);
+
+			if (! EMPTY(filename))
+			{
+				/* quote URIs and separate them with spaces */
+				if (str->len)
+					g_string_append_c(str, ' ');
+				SETPTR(filename, g_shell_quote(filename));
+				g_string_append(str, filename);
+			}
+
+			g_free(filename);
+		}
+
+		if (str->len)
+			terminal_paste_text(VTE_TERMINAL(widget), str->str, -1);
+
+		g_string_free(str, TRUE);
+		g_strfreev(uris);
 	}
 	else
 	{
