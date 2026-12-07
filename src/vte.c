@@ -120,6 +120,7 @@ struct VteFunctions
 	gboolean (*vte_terminal_get_has_selection) (VteTerminal *terminal);
 	void (*vte_terminal_copy_clipboard) (VteTerminal *terminal);
 	void (*vte_terminal_paste_clipboard) (VteTerminal *terminal);
+	void (*vte_terminal_paste_text) (VteTerminal *terminal, const char *text);
 	void (*vte_terminal_set_color_foreground) (VteTerminal *terminal, const GdkColor *foreground);
 	void (*vte_terminal_set_color_bold) (VteTerminal *terminal, const GdkColor *foreground);
 	void (*vte_terminal_set_color_background) (VteTerminal *terminal, const GdkColor *background);
@@ -601,6 +602,8 @@ static gboolean vte_register_symbols(GModule *mod)
 	BIND_REQUIRED_SYMBOL(vte_terminal_get_has_selection);
 	BIND_REQUIRED_SYMBOL(vte_terminal_copy_clipboard);
 	BIND_REQUIRED_SYMBOL(vte_terminal_paste_clipboard);
+	/* new in 0.68 */
+	BIND_SYMBOL(vte_terminal_paste_text);
 
 	if (vte_is_2_91())
 	{
@@ -866,13 +869,49 @@ void vte_cwd(const gchar *filename, gboolean force)
 }
 
 
+static void terminal_paste_text(VteTerminal *terminal, const char *text, gssize len)
+{
+	GString *str = g_string_new_len(text, len);
+	gsize real_len = str->len;
+
+	/* strip trailing newlines as they should not be significant and can be harmful */
+	while (real_len > 0 && strchr("\r\n", str->str[real_len - 1]))
+		real_len--;
+	g_string_truncate(str, real_len);
+
+	if (str->len < 1)
+		return;
+
+	/* if available, use the safer alternative that avoids executing anything
+	 * upon insertion, given that the child supports bracketed-paste.
+	 * Otherwise, use the historical version, trying to defuse dangerous
+	 * characters like newlines as they would otherwise execute part of the
+	 * pasted text */
+	if (vf->vte_terminal_paste_text)
+		vf->vte_terminal_paste_text(terminal, str->str);
+	else
+	{
+		/* replace control characters with space to defuse them */
+		for (gchar *p = str->str; p < &str->str[str->len]; p++)
+		{
+			if (g_ascii_iscntrl(*p))
+				*p = ' ';
+		}
+
+		vf->vte_terminal_feed_child(terminal, str->str, str->len);
+	}
+
+	g_string_free(str, TRUE);
+}
+
+
 static void vte_drag_data_received(GtkWidget *widget, GdkDragContext *drag_context,
 								   gint x, gint y, GtkSelectionData *data, guint info, guint ltime)
 {
 	if (info == TARGET_TEXT_PLAIN)
 	{
 		if (gtk_selection_data_get_format(data) == 8 && gtk_selection_data_get_length(data) > 0)
-			vf->vte_terminal_feed_child(VTE_TERMINAL(widget),
+			terminal_paste_text(VTE_TERMINAL(widget),
 				(const gchar*) gtk_selection_data_get_data(data),
 				gtk_selection_data_get_length(data));
 	}
@@ -880,7 +919,7 @@ static void vte_drag_data_received(GtkWidget *widget, GdkDragContext *drag_conte
 	{
 		gchar *text = (gchar*) gtk_selection_data_get_text(data);
 		if (!EMPTY(text))
-			vf->vte_terminal_feed_child(VTE_TERMINAL(widget), text, strlen(text));
+			terminal_paste_text(VTE_TERMINAL(widget), text, -1);
 		g_free(text);
 	}
 	gtk_drag_finish(drag_context, TRUE, FALSE, ltime);
