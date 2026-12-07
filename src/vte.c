@@ -1002,7 +1002,6 @@ void vte_send_selection_to_vte(void)
 {
 	GeanyDocument *doc;
 	gchar *text;
-	gsize len;
 
 	doc = document_get_current();
 	g_return_if_fail(doc != NULL);
@@ -1017,27 +1016,23 @@ void vte_send_selection_to_vte(void)
 		text = sci_get_line(doc->editor->sci, line_num);
 	}
 
-	len = strlen(text);
-
 	if (vte_config.send_selection_unsafe)
 	{	/* Explicitly append a trailing newline character to get the command executed,
 		   this is disabled by default as it could cause all sorts of damage. */
+		gsize len = strlen(text);
+
 		if (len < 1 || (text[len-1] != '\n' && text[len-1] != '\r'))
 		{
 			SETPTR(text, g_strconcat(text, "\n", NULL));
 			len++;
 		}
+
+		vf->vte_terminal_feed_child(VTE_TERMINAL(vte_config.vte), text, len);
 	}
 	else
-	{	/* Make sure there is no newline character at the end to prevent unwanted execution */
-		while (len > 0 && (text[len-1] == '\n' || text[len-1] == '\r'))
-		{
-			text[len-1] = '\0';
-			len--;
-		}
+	{
+		terminal_paste_text(VTE_TERMINAL(vte_config.vte), text, -1);
 	}
-
-	vf->vte_terminal_feed_child(VTE_TERMINAL(vte_config.vte), text, len);
 
 	/* show the VTE */
 	gtk_notebook_set_current_page(GTK_NOTEBOOK(msgwindow.notebook), MSG_VTE);
