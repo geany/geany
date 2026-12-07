@@ -1022,7 +1022,7 @@ void vte_send_selection_to_vte(void)
 	if (vte_config.send_selection_unsafe)
 	{	/* Explicitly append a trailing newline character to get the command executed,
 		   this is disabled by default as it could cause all sorts of damage. */
-		if (text[len-1] != '\n' && text[len-1] != '\r')
+		if (len < 1 || (text[len-1] != '\n' && text[len-1] != '\r'))
 		{
 			SETPTR(text, g_strconcat(text, "\n", NULL));
 			len++;
@@ -1030,7 +1030,7 @@ void vte_send_selection_to_vte(void)
 	}
 	else
 	{	/* Make sure there is no newline character at the end to prevent unwanted execution */
-		while (text[len-1] == '\n' || text[len-1] == '\r')
+		while (len > 0 && (text[len-1] == '\n' || text[len-1] == '\r'))
 		{
 			text[len-1] = '\0';
 			len--;
