@@ -120,6 +120,7 @@ struct VteFunctions
 	gboolean (*vte_terminal_get_has_selection) (VteTerminal *terminal);
 	void (*vte_terminal_copy_clipboard) (VteTerminal *terminal);
 	void (*vte_terminal_paste_clipboard) (VteTerminal *terminal);
+	void (*vte_terminal_paste_text) (VteTerminal *terminal, const char *text);
 	void (*vte_terminal_set_color_foreground) (VteTerminal *terminal, const GdkColor *foreground);
 	void (*vte_terminal_set_color_bold) (VteTerminal *terminal, const GdkColor *foreground);
 	void (*vte_terminal_set_color_background) (VteTerminal *terminal, const GdkColor *background);
@@ -164,11 +165,13 @@ enum
 	TARGET_TEXT,
 	TARGET_COMPOUND_TEXT,
 	TARGET_STRING,
-	TARGET_TEXT_PLAIN
+	TARGET_TEXT_PLAIN,
+	TARGET_TEXT_URI_LIST
 };
 
 static const GtkTargetEntry dnd_targets[] =
 {
+  { (gchar *) "text/uri-list", 0, TARGET_TEXT_URI_LIST },
   { (gchar *) "UTF8_STRING", 0, TARGET_UTF8_STRING },
   { (gchar *) "TEXT", 0, TARGET_TEXT },
   { (gchar *) "COMPOUND_TEXT", 0, TARGET_COMPOUND_TEXT },
@@ -601,6 +604,8 @@ static gboolean vte_register_symbols(GModule *mod)
 	BIND_REQUIRED_SYMBOL(vte_terminal_get_has_selection);
 	BIND_REQUIRED_SYMBOL(vte_terminal_copy_clipboard);
 	BIND_REQUIRED_SYMBOL(vte_terminal_paste_clipboard);
+	/* new in 0.68 */
+	BIND_SYMBOL(vte_terminal_paste_text);
 
 	if (vte_is_2_91())
 	{
@@ -866,21 +871,93 @@ void vte_cwd(const gchar *filename, gboolean force)
 }
 
 
+static void terminal_paste_text(VteTerminal *terminal, const char *text, gssize len)
+{
+	/* if available, use the safer alternative that avoids executing anything
+	 * upon insertion.  Otherwise, use the historical version, trying to defuse
+	 * dangerous characters like newlines as they would otherwise execute part
+	 * of the pasted text */
+	if (vf->vte_terminal_paste_text)
+	{
+		if (len == -1)
+			vf->vte_terminal_paste_text(terminal, text);
+		else
+		{
+			gchar *str = g_strndup(text, (gsize) len);
+
+			vf->vte_terminal_paste_text(terminal, str);
+			g_free(str);
+		}
+	}
+	else
+	{
+		GString *str = g_string_new_len(text, len);
+
+		/* replace control characters with space to defuse them */
+		for (gchar *p = str->str; p < &str->str[str->len]; p++)
+		{
+			if (g_ascii_iscntrl(*p))
+				*p = ' ';
+		}
+
+		vf->vte_terminal_feed_child(terminal, str->str, str->len);
+		g_string_free(str, TRUE);
+	}
+}
+
+
 static void vte_drag_data_received(GtkWidget *widget, GdkDragContext *drag_context,
 								   gint x, gint y, GtkSelectionData *data, guint info, guint ltime)
 {
 	if (info == TARGET_TEXT_PLAIN)
 	{
 		if (gtk_selection_data_get_format(data) == 8 && gtk_selection_data_get_length(data) > 0)
-			vf->vte_terminal_feed_child(VTE_TERMINAL(widget),
+			terminal_paste_text(VTE_TERMINAL(widget),
 				(const gchar*) gtk_selection_data_get_data(data),
 				gtk_selection_data_get_length(data));
+	}
+	else if (info == TARGET_TEXT_URI_LIST)
+	{
+		GString *str = g_string_new(NULL);
+		gchar **uris = gtk_selection_data_get_uris(data);
+		gchar **uri;
+
+		foreach_strv(uri, uris)
+		{
+			gchar *filename;
+
+			/* try to convert local URIs to UTF-8 filenames, but if that fails
+			 * for some reason (non-local, invalid encoding, etc.), use the
+			 * source URI as-is. */
+			filename = g_filename_from_uri(*uri, NULL, NULL);
+			if (filename)
+				SETPTR(filename, g_filename_to_utf8(filename, -1, NULL, NULL, NULL));
+			if (! filename)
+				filename = g_strdup(*uri);
+
+			if (! EMPTY(filename))
+			{
+				/* quote URIs and separate them with spaces */
+				if (str->len)
+					g_string_append_c(str, ' ');
+				SETPTR(filename, g_shell_quote(filename));
+				g_string_append(str, filename);
+			}
+
+			g_free(filename);
+		}
+
+		if (str->len)
+			terminal_paste_text(VTE_TERMINAL(widget), str->str, -1);
+
+		g_string_free(str, TRUE);
+		g_strfreev(uris);
 	}
 	else
 	{
 		gchar *text = (gchar*) gtk_selection_data_get_text(data);
 		if (!EMPTY(text))
-			vf->vte_terminal_feed_child(VTE_TERMINAL(widget), text, strlen(text));
+			terminal_paste_text(VTE_TERMINAL(widget), text, -1);
 		g_free(text);
 	}
 	gtk_drag_finish(drag_context, TRUE, FALSE, ltime);
@@ -964,7 +1041,6 @@ void vte_send_selection_to_vte(void)
 {
 	GeanyDocument *doc;
 	gchar *text;
-	gsize len;
 
 	doc = document_get_current();
 	g_return_if_fail(doc != NULL);
@@ -979,27 +1055,23 @@ void vte_send_selection_to_vte(void)
 		text = sci_get_line(doc->editor->sci, line_num);
 	}
 
-	len = strlen(text);
-
 	if (vte_config.send_selection_unsafe)
 	{	/* Explicitly append a trailing newline character to get the command executed,
 		   this is disabled by default as it could cause all sorts of damage. */
-		if (text[len-1] != '\n' && text[len-1] != '\r')
+		gsize len = strlen(text);
+
+		if (len < 1 || (text[len-1] != '\n' && text[len-1] != '\r'))
 		{
 			SETPTR(text, g_strconcat(text, "\n", NULL));
 			len++;
 		}
+
+		vf->vte_terminal_feed_child(VTE_TERMINAL(vte_config.vte), text, len);
 	}
 	else
-	{	/* Make sure there is no newline character at the end to prevent unwanted execution */
-		while (text[len-1] == '\n' || text[len-1] == '\r')
-		{
-			text[len-1] = '\0';
-			len--;
-		}
+	{
+		terminal_paste_text(VTE_TERMINAL(vte_config.vte), text, -1);
 	}
-
-	vf->vte_terminal_feed_child(VTE_TERMINAL(vte_config.vte), text, len);
 
 	/* show the VTE */
 	gtk_notebook_set_current_page(GTK_NOTEBOOK(msgwindow.notebook), MSG_VTE);
