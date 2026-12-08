@@ -110,7 +110,6 @@ void msgwin_show_hide_tabs(void)
  *
  * @param messages_dir The directory.
  **/
-GEANY_API_SYMBOL
 void msgwin_set_messages_dir(const gchar *messages_dir)
 {
 	g_free(msgwindow.messages_dir);
@@ -316,7 +315,6 @@ static const GdkColor *get_color(gint msg_color)
  *
  * @since 0.16
  **/
-GEANY_API_SYMBOL
 void msgwin_compiler_add(gint msg_color, const gchar *format, ...)
 {
 	gchar *string;
@@ -339,7 +337,6 @@ void msgwin_compiler_add(gint msg_color, const gchar *format, ...)
  *
  * @since 1.34 (API 236)
  **/
-GEANY_API_SYMBOL
 void msgwin_compiler_add_string(gint msg_color, const gchar *msg)
 {
 	GtkTreeIter iter;
@@ -417,7 +414,6 @@ void msgwin_show_hide(gboolean show)
  *
  * @since 0.16
  **/
-GEANY_API_SYMBOL
 void msgwin_msg_add(gint msg_color, gint line, GeanyDocument *doc, const gchar *format, ...)
 {
 	gchar *string;
@@ -447,7 +443,6 @@ void msgwin_msg_add(gint msg_color, gint line, GeanyDocument *doc, const gchar *
  *
  * @since 1.34 (API 236)
  **/
-GEANY_API_SYMBOL
 void msgwin_msg_add_string(gint msg_color, gint line, GeanyDocument *doc, const gchar *string)
 {
 	GtkTreeIter iter;
@@ -495,7 +490,6 @@ void msgwin_msg_add_string(gint msg_color, gint line, GeanyDocument *doc, const 
  *
  * @since 1.34 (API 236)
  **/
-GEANY_API_SYMBOL
 void msgwin_status_add_string(const gchar *string)
 {
 	GtkTreeIter iter;
@@ -534,7 +528,6 @@ void msgwin_status_add_string(const gchar *string)
  *
  * @since 0.12
  **/
-GEANY_API_SYMBOL
 void msgwin_status_add(const gchar *format, ...)
 {
 	gchar *string;
@@ -1284,7 +1277,6 @@ static gboolean on_msgwin_button_press_event(GtkWidget *widget, GdkEventButton *
  *
  * @since 0.15
  **/
-GEANY_API_SYMBOL
 void msgwin_switch_tab(gint tabnum, gboolean show)
 {
 	GtkWidget *widget = NULL;	/* widget to focus */
@@ -1319,7 +1311,6 @@ void msgwin_switch_tab(gint tabnum, gboolean show)
  *
  * @since 0.15
  **/
-GEANY_API_SYMBOL
 void msgwin_clear_tab(gint tabnum)
 {
 	GtkListStore *store = NULL;

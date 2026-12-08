@@ -455,7 +455,6 @@ static void setup_paths(void)
  *
  *  @since 0.19
  **/
-GEANY_API_SYMBOL
 gboolean main_is_realized(void)
 {
 	return main_status.main_window_realized;
@@ -467,7 +466,6 @@ gboolean main_is_realized(void)
  *
  *  @return @c TRUE if the Geany is 'closing all' documents right now or @c FALSE otherwise.
  **/
-GEANY_API_SYMBOL
 gboolean geany_is_closing_all_documents(void)
 {
 	return main_status.closing_all;
@@ -498,7 +496,6 @@ gboolean geany_is_closing_all_documents(void)
  *
  *  @since 0.16
  **/
-GEANY_API_SYMBOL
 void main_locale_init(const gchar *locale_dir, const gchar *package)
 {
 #ifdef HAVE_LOCALE_H
@@ -1447,7 +1444,6 @@ gboolean main_quit(void)
  *
  *  @since 0.15
  **/
-GEANY_API_SYMBOL
 void main_reload_configuration(void)
 {
 	/* reload templates */
