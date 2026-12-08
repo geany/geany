@@ -311,7 +311,6 @@ static gint cmp_plugin_names(gconstpointer a, gconstpointer b)
  * @since 1.26 (API 225)
  * @see GEANY_PLUGIN_REGISTER()
  **/
-GEANY_API_SYMBOL
 gboolean geany_plugin_register(GeanyPlugin *plugin, gint api_version, gint min_api_version,
                                gint abi_version)
 {
@@ -380,7 +379,6 @@ gboolean geany_plugin_register(GeanyPlugin *plugin, gint api_version, gint min_a
  * @see GEANY_PLUGIN_REGISTER_FULL()
  * @see geany_plugin_register()
  **/
-GEANY_API_SYMBOL
 gboolean geany_plugin_register_full(GeanyPlugin *plugin, gint api_version, gint min_api_version,
 									gint abi_version, gpointer pdata, GDestroyNotify free_func)
 {
@@ -1959,7 +1957,6 @@ static void pm_show_dialog(GtkMenuItem *menuitem, gpointer user_data)
  *
  * @since 1.26 (API 226)
  */
-GEANY_API_SYMBOL
 gboolean geany_plugin_register_proxy(GeanyPlugin *plugin, const gchar **extensions)
 {
 	Plugin *p;

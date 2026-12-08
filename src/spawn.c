@@ -238,7 +238,6 @@ static gchar *spawn_get_program_name(const gchar *command_line, GError **error)
  *
  *  @since 1.25
  **/
-GEANY_API_SYMBOL
 gboolean spawn_check_command(const gchar *command_line, gboolean execute, GError **error)
 {
 	gchar *program = spawn_get_program_name(command_line, error);
@@ -281,7 +280,6 @@ gboolean spawn_check_command(const gchar *command_line, gboolean execute, GError
  *
  *  @since 1.25
  **/
-GEANY_API_SYMBOL
 gboolean spawn_kill_process(GPid pid, GError **error)
 {
 #ifdef G_OS_WIN32
@@ -822,7 +820,6 @@ static gboolean spawn_async_with_pipes(const gchar *working_directory, const gch
  *
  *  @since 1.25
  **/
-GEANY_API_SYMBOL
 gboolean spawn_async(const gchar *working_directory, const gchar *command_line, gchar **argv,
 	gchar **envp, GPid *child_pid, GError **error)
 {
@@ -1166,7 +1163,6 @@ static void spawn_watch_cb(GPid pid, gint status, gpointer data)
  *
  *  @since 1.25
  **/
-GEANY_API_SYMBOL
 gboolean spawn_with_callbacks(const gchar *working_directory, const gchar *command_line,
 	gchar **argv, gchar **envp, SpawnFlags spawn_flags, GIOFunc stdin_cb, gpointer stdin_data,
 	SpawnReadFunc stdout_cb, gpointer stdout_data, gsize stdout_max_length,
@@ -1305,7 +1301,6 @@ gboolean spawn_with_callbacks(const gchar *working_directory, const gchar *comma
  *
  *  @since 1.25
  **/
-GEANY_API_SYMBOL
 gboolean spawn_write_data(GIOChannel *channel, GIOCondition condition, SpawnWriteData *data)
 {
 	if ((condition & G_IO_OUT) && data->size)
@@ -1365,7 +1360,6 @@ static void spawn_get_exit_status_cb(G_GNUC_UNUSED GPid pid, gint status, gpoint
  *
  *  @since 1.25
  **/
-GEANY_API_SYMBOL
 gboolean spawn_sync(const gchar *working_directory, const gchar *command_line, gchar **argv,
 	gchar **envp, SpawnWriteData *stdin_data, GString *stdout_data, GString *stderr_data,
 	gint *exit_status, GError **error)
