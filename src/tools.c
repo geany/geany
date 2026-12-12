@@ -458,7 +458,13 @@ static void cc_show_dialog_custom_commands(void)
 		gint len = 0;
 		gchar **commands = NULL;
 		gchar **labels = NULL;
+		GtkTreeViewColumn *focus_column = NULL;
 		GtkTreeIter iter;
+
+		/* The OK button can be clicked before the cell editor emits "edited". */
+		gtk_tree_view_get_cursor(GTK_TREE_VIEW(cc.view), NULL, &focus_column);
+		if (focus_column != NULL)
+			gtk_cell_area_stop_editing(gtk_cell_layout_get_area(GTK_CELL_LAYOUT(focus_column)), FALSE);
 
 		if (gtk_tree_model_get_iter_first(GTK_TREE_MODEL(cc.store), &iter))
 		{
