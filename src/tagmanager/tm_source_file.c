@@ -122,7 +122,6 @@ static char *realpath (const char *pathname, char *resolved_path)
  @deprecated since 1.32 (ABI 235)
  @see utils_get_real_path()
 */
-GEANY_API_SYMBOL
 gchar *tm_get_real_path(const gchar *file_name)
 {
 	if (file_name)
@@ -658,7 +657,6 @@ static gboolean tm_source_file_init(TMSourceFile *source_file, const char *file_
  * @param name Name of the used programming language, NULL to disable parsing.
  * @return The created unparsed TMSourceFile object.
  * */
-GEANY_API_SYMBOL
 TMSourceFile *tm_source_file_new(const char *file_name, const char *name)
 {
 	TMSourceFilePriv *priv;
@@ -707,7 +705,6 @@ static void tm_source_file_destroy(TMSourceFile *source_file)
  * @param source_file The source file to free.
  * @see tm_workspace_remove_source_file()
 */
-GEANY_API_SYMBOL
 void tm_source_file_free(TMSourceFile *source_file)
 {
 	TMSourceFilePriv *priv = (TMSourceFilePriv *) source_file;
@@ -722,7 +719,6 @@ void tm_source_file_free(TMSourceFile *source_file)
 /** Gets the GBoxed-derived GType for TMSourceFile
  *
  * @return TMSourceFile type . */
-GEANY_API_SYMBOL
 GType tm_source_file_get_type(void);
 
 G_DEFINE_BOXED_TYPE(TMSourceFile, tm_source_file, tm_source_file_dup, tm_source_file_free);

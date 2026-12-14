@@ -120,7 +120,6 @@ static void add_popup_menu_accels(void);
  * @param mods GdkModifierType mask.
  * @return Significant modifiers from the mask.
  * @since 1.25. */
-GEANY_API_SYMBOL
 GdkModifierType keybindings_get_modifiers(GdkModifierType mods)
 {
 #ifdef __APPLE__
@@ -139,7 +138,6 @@ GdkModifierType keybindings_get_modifiers(GdkModifierType mods)
  * @param key_id Keybinding index for the group.
  * @return @transfer{none} The keybinding.
  * @since 0.19. */
-GEANY_API_SYMBOL
 GeanyKeyBinding *keybindings_get_item(GeanyKeyGroup *group, gsize key_id)
 {
 	if (group->plugin)
@@ -170,7 +168,6 @@ GeanyKeyBinding *keybindings_get_item(GeanyKeyGroup *group, gsize key_id)
  * underscores - these won't be displayed.
  * @param menu_item @nullable Optional widget to set an accelerator for, or @c NULL.
  * @return The keybinding - normally this is ignored. */
-GEANY_API_SYMBOL
 GeanyKeyBinding *keybindings_set_item(GeanyKeyGroup *group, gsize key_id,
 		GeanyKeyCallback callback, guint key, GdkModifierType mod,
 		const gchar *kf_name, const gchar *label, GtkWidget *menu_item)
@@ -230,7 +227,6 @@ GeanyKeyBinding *keybindings_set_item(GeanyKeyGroup *group, gsize key_id,
  * @since 1.26 (API 226)
  * @see See plugin_set_key_group_full
  **/
-GEANY_API_SYMBOL
 GeanyKeyBinding *keybindings_set_item_full(GeanyKeyGroup *group, gsize key_id,
 		guint key, GdkModifierType mod, const gchar *kf_name, const gchar *label,
 		GtkWidget *menu_item, GeanyKeyBindingFunc cb, gpointer pdata,
@@ -848,7 +844,6 @@ static void apply_kb_accel(GeanyKeyGroup *group, GeanyKeyBinding *kb, gpointer u
  * that the corresponding user keybinding shortcuts are applied.
  *
  * @since 1.32 (API 233) */
-GEANY_API_SYMBOL
 void keybindings_load_keyfile(void)
 {
 	load_user_kb();
@@ -1443,7 +1438,6 @@ GeanyKeyBinding *keybindings_lookup_item(guint group_id, guint key_id)
  * 	Example: @code keybindings_send_command(GEANY_KEY_GROUP_FILE, GEANY_KEYS_FILE_OPEN); @endcode
  * 	@param group_id @ref GeanyKeyGroupID keybinding group index that contains the @a key_id keybinding.
  * 	@param key_id @ref GeanyKeyBindingID keybinding index. */
-GEANY_API_SYMBOL
 void keybindings_send_command(guint group_id, guint key_id)
 {
 	GeanyKeyBinding *kb;

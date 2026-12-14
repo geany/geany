@@ -61,7 +61,6 @@ PluginDocDataProxy;
  * @return Geany's API version
  * @since 1.30 (API 231)
  **/
-GEANY_API_SYMBOL
 gint geany_api_version(void)
 {
 	return GEANY_API_VERSION;
@@ -73,7 +72,6 @@ gint geany_api_version(void)
  * @note You should still destroy @a item yourself, usually in @ref plugin_cleanup().
  * @param plugin Must be @ref geany_plugin.
  * @param item The item to add. */
-GEANY_API_SYMBOL
 void plugin_add_toolbar_item(GeanyPlugin *plugin, GtkToolItem *item)
 {
 	GtkToolbar *toolbar = GTK_TOOLBAR(main_widgets.toolbar);
@@ -117,7 +115,6 @@ void plugin_add_toolbar_item(GeanyPlugin *plugin, GtkToolItem *item)
  *
  *  @since 0.16
  */
-GEANY_API_SYMBOL
 void plugin_module_make_resident(GeanyPlugin *plugin)
 {
 	g_return_if_fail(plugin);
@@ -154,7 +151,6 @@ void plugin_module_make_resident(GeanyPlugin *plugin)
  *       restriction does not apply.  However, for objects destroyed by the plugin,
  *       @c g_signal_connect() is safe and has lower overhead.
  **/
-GEANY_API_SYMBOL
 void plugin_signal_connect(GeanyPlugin *plugin,
 		GObject *object, const gchar *signal_name, gboolean after,
 		GCallback callback, gpointer user_data)
@@ -268,7 +264,6 @@ static guint plugin_source_add(GeanyPlugin *plugin, GSource *source, GSourceFunc
  * @see g_timeout_add()
  * @since 0.21, plugin API 205.
  */
-GEANY_API_SYMBOL
 guint plugin_timeout_add(GeanyPlugin *plugin, guint interval, GSourceFunc function, gpointer data)
 {
 	return plugin_source_add(plugin, g_timeout_source_new(interval), function, data);
@@ -289,7 +284,6 @@ guint plugin_timeout_add(GeanyPlugin *plugin, guint interval, GSourceFunc functi
  * @see g_timeout_add_seconds()
  * @since 0.21, plugin API 205.
  */
-GEANY_API_SYMBOL
 guint plugin_timeout_add_seconds(GeanyPlugin *plugin, guint interval, GSourceFunc function,
 		gpointer data)
 {
@@ -310,7 +304,6 @@ guint plugin_timeout_add_seconds(GeanyPlugin *plugin, guint interval, GSourceFun
  * @see g_idle_add()
  * @since 0.21, plugin API 205.
  */
-GEANY_API_SYMBOL
 guint plugin_idle_add(GeanyPlugin *plugin, GSourceFunc function, gpointer data)
 {
 	return plugin_source_add(plugin, g_idle_source_new(), function, data);
@@ -327,7 +320,6 @@ guint plugin_idle_add(GeanyPlugin *plugin, GSourceFunc function, gpointer data)
  * @return The plugin's keybinding group.
  * @since 0.19.
  **/
-GEANY_API_SYMBOL
 GeanyKeyGroup *plugin_set_key_group(GeanyPlugin *plugin,
 		const gchar *section_name, gsize count, GeanyKeyGroupCallback callback)
 {
@@ -354,7 +346,6 @@ GeanyKeyGroup *plugin_set_key_group(GeanyPlugin *plugin,
  * @see See keybindings_set_item
  * @see See keybindings_set_item_full
  **/
-GEANY_API_SYMBOL
 GeanyKeyGroup *plugin_set_key_group_full(GeanyPlugin *plugin,
 		const gchar *section_name, gsize count,
 		GeanyKeyGroupFunc cb, gpointer pdata, GDestroyNotify destroy_notify)
@@ -470,7 +461,6 @@ static void configure_plugins(Plugin *current_plugin)
  * @param plugin Must be @ref geany_plugin.
  * @since 0.19. */
 /* if NULL, show all plugins */
-GEANY_API_SYMBOL
 void plugin_show_configure(GeanyPlugin *plugin)
 {
 	Plugin *p;
@@ -553,7 +543,6 @@ static void connect_plugin_signals(GtkBuilder *builder, GObject *object,
  *
  * @since 1.24, plugin API 217.
  */
-GEANY_API_SYMBOL
 void plugin_builder_connect_signals(GeanyPlugin *plugin,
 	GtkBuilder *builder, gpointer user_data)
 {
@@ -609,7 +598,6 @@ gpointer geany_plugin_get_data(const GeanyPlugin *plugin)
  *
  * @since 1.26 (API 225)
  */
-GEANY_API_SYMBOL
 void geany_plugin_set_data(GeanyPlugin *plugin, gpointer pdata, GDestroyNotify free_func)
 {
 	Plugin *p = plugin->priv;
@@ -665,7 +653,6 @@ static void plugin_doc_data_proxy_free(gpointer pdata)
  * @since 1.29 (Plugin API 228)
  * @see plugin_set_document_data plugin_set_document_data_full
  */
-GEANY_API_SYMBOL
 gpointer plugin_get_document_data(struct GeanyPlugin *plugin,
 	struct GeanyDocument *doc, const gchar *key)
 {
@@ -695,7 +682,6 @@ gpointer plugin_get_document_data(struct GeanyPlugin *plugin,
  * @since 1.29 (Plugin API 228)
  * @see plugin_get_document_data plugin_set_document_data_full
  */
-GEANY_API_SYMBOL
 void plugin_set_document_data(struct GeanyPlugin *plugin, struct GeanyDocument *doc,
 	const gchar *key, gpointer data)
 {
@@ -762,7 +748,6 @@ void plugin_set_document_data(struct GeanyPlugin *plugin, struct GeanyDocument *
  * @since 1.29 (Plugin API 228)
  * @see plugin_get_document_data plugin_set_document_data
  */
-GEANY_API_SYMBOL
 void plugin_set_document_data_full(struct GeanyPlugin *plugin,
 	struct GeanyDocument *doc, const gchar *key, gpointer data,
 	GDestroyNotify free_func)

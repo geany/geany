@@ -87,7 +87,6 @@ static gint sort_extension_entries(gconstpointer a, gconstpointer b)
  *
  * @since 2.1
  **/
-GEANY_API_SYMBOL
 void plugin_extension_register(PluginExtension *extension, const gchar *ext_name,
 	gint priority, gpointer data)
 {
@@ -115,7 +114,6 @@ void plugin_extension_register(PluginExtension *extension, const gchar *ext_name
  *
  * @since 2.1
  **/
-GEANY_API_SYMBOL
 void plugin_extension_unregister(PluginExtension *extension)
 {
 	for (GList *node = all_extensions; node; node = node->next)
@@ -215,7 +213,6 @@ void plugin_extension_unregister(PluginExtension *extension)
  *
  * @since 2.1
  **/
-GEANY_API_SYMBOL
 gboolean plugin_extension_autocomplete_provided(GeanyDocument *doc, PluginExtension *ext)
 {
 	CALL_PROVIDED(autocomplete_provided, doc, ext);
@@ -240,7 +237,6 @@ void plugin_extension_autocomplete_perform(GeanyDocument *doc, gboolean force)
  *
  * @since 2.1
  **/
-GEANY_API_SYMBOL
 gboolean plugin_extension_calltips_provided(GeanyDocument *doc, PluginExtension *ext)
 {
 	CALL_PROVIDED(calltips_provided, doc, ext);
@@ -266,7 +262,6 @@ void plugin_extension_calltips_show(GeanyDocument *doc, gboolean force)
  *
  * @since 2.1
  **/
-GEANY_API_SYMBOL
 gboolean plugin_extension_goto_provided(GeanyDocument *doc, PluginExtension *ext)
 {
 	CALL_PROVIDED(goto_provided, doc, ext);
@@ -292,7 +287,6 @@ gboolean plugin_extension_goto_perform(GeanyDocument *doc, gint pos, gboolean de
  *
  * @since 2.1
  **/
-GEANY_API_SYMBOL
 gboolean plugin_extension_symbol_highlight_provided(GeanyDocument *doc, PluginExtension *ext)
 {
 	CALL_PROVIDED(symbol_highlight_provided, doc, ext);

@@ -1,63 +1,50 @@
 A patch to Scintilla 3.54 containing our changes to Scintilla
 (removing unused lexers, exporting symbols).
-diff --git scintilla/gtk/ScintillaGTK.cxx scintilla/gtk/ScintillaGTK.cxx
-index 0871ca2..49dc278 100644
---- scintilla/gtk/ScintillaGTK.cxx
-+++ scintilla/gtk/ScintillaGTK.cxx
-@@ -3205,11 +3205,13 @@
- }
+diff --git scintilla/include/ScintillaWidget.h scintilla/include/ScintillaWidget.h
+index 1721f65d9..deee2b29d 100644
+--- scintilla/include/ScintillaWidget.h
++++ scintilla/include/ScintillaWidget.h
+@@ -12,6 +12,11 @@
  
- /* legacy name for scintilla_object_send_message */
-+GEANY_API_SYMBOL
- sptr_t scintilla_send_message(ScintillaObject *sci, unsigned int iMessage, uptr_t wParam, sptr_t lParam) {
- 	ScintillaGTK *psci = static_cast<ScintillaGTK *>(sci->pscin);
- 	return psci->WndProc(static_cast<Message>(iMessage), wParam, lParam);
- }
+ #if defined(GTK)
  
-+GEANY_API_SYMBOL
- gintptr scintilla_object_send_message(ScintillaObject *sci, unsigned int iMessage, uptr_t wParam, sptr_t lParam) {
- 	return scintilla_send_message(sci, iMessage, wParam, lParam);
- }
-@@ -3218,6 +3220,7 @@
- static void scintilla_init(ScintillaObject *sci);
- 
- /* legacy name for scintilla_object_get_type */
-+GEANY_API_SYMBOL
- GType scintilla_get_type() {
- 	static GType scintilla_type = 0;
- 	try {
-@@ -3247,6 +3250,7 @@
- 	return scintilla_type;
- }
++/* see geany.h */
++#ifndef GEANY_API_SYMBOL
++# define GEANY_API_SYMBOL
++#endif
++
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+@@ -42,11 +47,15 @@ struct _ScintillaClass {
+ 	void (* notify) (ScintillaObject *sci, int id, SCNotification *scn);
+ };
  
 +GEANY_API_SYMBOL
- GType scintilla_object_get_type() {
- 	return scintilla_get_type();
- }
-@@ -3352,6 +3356,7 @@
- }
- 
- /* legacy name for scintilla_object_new */
+ GType		scintilla_object_get_type		(void);
 +GEANY_API_SYMBOL
- GtkWidget *scintilla_new() {
- 	GtkWidget *widget = GTK_WIDGET(g_object_new(scintilla_get_type(), nullptr));
- 	gtk_widget_set_direction(widget, GTK_TEXT_DIR_LTR);
-@@ -3359,6 +3364,7 @@
- 	return widget;
- }
+ GtkWidget*	scintilla_object_new			(void);
++GEANY_API_SYMBOL
+ gintptr		scintilla_object_send_message	(ScintillaObject *sci, unsigned int iMessage, guintptr wParam, gintptr lParam);
+ 
  
 +GEANY_API_SYMBOL
- GtkWidget *scintilla_object_new() {
- 	return scintilla_new();
- }
-@@ -3381,6 +3387,7 @@
- static void *copy_(void *src) { return src; }
- static void free_(void *) { }
+ GType		scnotification_get_type			(void);
+ #define SCINTILLA_TYPE_NOTIFICATION        (scnotification_get_type())
+ 
+@@ -54,9 +63,12 @@ GType		scnotification_get_type			(void);
+ /* The legacy names confuse the g-ir-scanner program */
+ typedef struct _ScintillaClass  ScintillaClass;
  
 +GEANY_API_SYMBOL
- GType scnotification_get_type(void) {
- 	static gsize type_id = 0;
- 	if (g_once_init_enter(&type_id)) {
+ GType		scintilla_get_type	(void);
++GEANY_API_SYMBOL
+ GtkWidget*	scintilla_new		(void);
+ void		scintilla_set_id	(ScintillaObject *sci, uptr_t id);
++GEANY_API_SYMBOL
+ sptr_t		scintilla_send_message	(ScintillaObject *sci,unsigned int iMessage, uptr_t wParam, sptr_t lParam);
+ void		scintilla_release_resources(void);
+ #endif
 diff --git scintilla/lexilla/src/Lexilla.cxx scintilla/lexilla/src/Lexilla.cxx
 index cd4b23617..af4a73db4 100644
 --- scintilla/lexilla/src/Lexilla.cxx

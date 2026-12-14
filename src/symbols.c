@@ -253,7 +253,6 @@ GString *symbols_find_typenames_as_string(TMParserType lang, gboolean global)
  *
  * @since 0.19
  */
-GEANY_API_SYMBOL
 const gchar *symbols_get_context_separator(gint ft_id)
 {
 	return tm_parser_scope_separator(filetypes[ft_id]->lang);
@@ -266,7 +265,6 @@ const gchar *symbols_get_context_separator(gint ft_id)
  *
  * @since 2.1
  */
-GEANY_API_SYMBOL
 GdkPixbuf *symbols_get_icon_pixbuf(TMIcon icon)
 {
 	if (icon < TM_N_ICONS)

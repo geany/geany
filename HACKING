@@ -147,6 +147,22 @@ for any changes to the plugin API, including appending elements.
 
 If you're in any doubt when making changes to plugin API code, just ask us.
 
+Exporting plugin API functions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+A plugin API function has its doc-comment on its definition in the
+source file (see `Doc-comments`_), and ``GEANY_API_SYMBOL`` on the line
+before its declaration in the header, which exports it from libgeany::
+
+    /* document.h */
+    GEANY_API_SYMBOL
+    GeanyDocument *document_get_current(void);
+
+Don't add ``GEANY_API_SYMBOL`` to the definition: it gets it from the
+declaration, as long as the source file includes the header before
+defining the function.  Some compilers (e.g. Clang targeting Windows)
+reject adding the export attribute on a definition whose declaration
+doesn't have it.
+
 Plugin API/ABI design
 ^^^^^^^^^^^^^^^^^^^^^
 You should not make plugins rely on the size of a struct. This means:
