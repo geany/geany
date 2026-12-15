@@ -354,6 +354,9 @@ static void cc_show_dialog_custom_commands(void)
 	dialog = gtk_dialog_new_with_buttons(_("Set Custom Commands"), GTK_WINDOW(main_widgets.window),
 						GTK_DIALOG_DESTROY_WITH_PARENT, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
 						GTK_STOCK_OK, GTK_RESPONSE_ACCEPT, NULL);
+	/* Keep the cell editor focused on click so it can be committed on acceptance. */
+	gtk_widget_set_focus_on_click(gtk_dialog_get_widget_for_response(GTK_DIALOG(dialog),
+			GTK_RESPONSE_ACCEPT), FALSE);
 	gtk_window_set_default_size(GTK_WINDOW(dialog), 300, 300); /* give a reasonable minimal default size */
 	vbox = ui_dialog_vbox_new(GTK_DIALOG(dialog));
 	gtk_box_set_spacing(GTK_BOX(vbox), 6);
@@ -459,6 +462,10 @@ static void cc_show_dialog_custom_commands(void)
 		gchar **commands = NULL;
 		gchar **labels = NULL;
 		GtkTreeIter iter;
+		GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(dialog));
+
+		if (GTK_IS_CELL_EDITABLE(focus) && gtk_widget_get_parent(focus) == cc.view)
+			gtk_cell_editable_editing_done(GTK_CELL_EDITABLE(focus));
 
 		if (gtk_tree_model_get_iter_first(GTK_TREE_MODEL(cc.store), &iter))
 		{
