@@ -195,9 +195,9 @@ static void init_prefs(void)
 	group = stash_group_new("search");
 	configuration_add_pref_group(group, TRUE);
 	stash_group_add_toggle_button(group, &search_prefs.always_wrap,
-		"pref_search_hide_find_dialog", FALSE, "check_always_wrap_search");
+		"always_wrap", FALSE, "check_always_wrap_search");
 	stash_group_add_toggle_button(group, &search_prefs.hide_find_dialog,
-		"pref_search_always_wrap", FALSE, "check_hide_find_dialog");
+		"hide_find_dialog", FALSE, "check_hide_find_dialog");
 	stash_group_add_toggle_button(group, &search_prefs.use_current_file_dir,
 		"pref_search_current_file_dir", TRUE, "check_fif_current_dir");
 

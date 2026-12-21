@@ -867,17 +867,6 @@ static void load_dialog_prefs(GKeyFile *config)
 			utils_get_setting_boolean(config, PACKAGE, "use_safe_file_saving", FALSE));
 	}
 
-	/* compatibility with Geany 0.21 */
-	{
-		gboolean suppress_search_dialogs = utils_get_setting_boolean(config, PACKAGE, "pref_main_suppress_search_dialogs", FALSE);
-
-		if (!g_key_file_has_key(config, "search", "pref_search_always_wrap", NULL))
-			g_key_file_set_boolean(config, "search", "pref_search_always_wrap", suppress_search_dialogs);
-
-		if (!g_key_file_has_key(config, "search", "pref_search_hide_find_dialog", NULL))
-			g_key_file_set_boolean(config, "search", "pref_search_hide_find_dialog", suppress_search_dialogs);
-	}
-
 	/* general */
 	prefs.confirm_exit = utils_get_setting_boolean(config, PACKAGE, "pref_main_confirm_exit", FALSE);
 	prefs.suppress_status_messages = utils_get_setting_boolean(config, PACKAGE, "pref_main_suppress_status_messages", FALSE);
@@ -1257,6 +1246,21 @@ void configuration_load_default_session(void)
 	g_key_file_free(config);
 }
 
+/* Up to Geany 2.1 these two prefs were saved under each other's key, so the old
+ * keys are deliberately crossed here to keep the user's actual settings.
+ * This must run before the stash prefs are read. */
+static void migrate_search_prefs(GKeyFile *config)
+{
+	if (!g_key_file_has_key(config, "search", "always_wrap", NULL))
+		g_key_file_set_boolean(config, "search", "always_wrap",
+			utils_get_setting_boolean(config, "search", "pref_search_hide_find_dialog", FALSE));
+
+	if (!g_key_file_has_key(config, "search", "hide_find_dialog", NULL))
+		g_key_file_set_boolean(config, "search", "hide_find_dialog",
+			utils_get_setting_boolean(config, "search", "pref_search_always_wrap", FALSE));
+}
+
+
 static gboolean read_config_file(ConfigPayload payload)
 {
 	GKeyFile *config = g_key_file_new();
@@ -1265,6 +1269,9 @@ static gboolean read_config_file(ConfigPayload payload)
 	configfile = get_keyfile_for_payload(payload);
 	g_key_file_load_from_file(config, configfile, G_KEY_FILE_NONE, NULL);
 	g_free(configfile);
+
+	if (payload == PREFS)
+		migrate_search_prefs(config);
 
 	/* read stash prefs */
 	settings_action(config, SETTING_READ, payload);
